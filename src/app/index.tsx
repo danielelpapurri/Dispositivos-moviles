@@ -1,277 +1,375 @@
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 export default function HomeScreen() {
-  const categories = ['Sport', 'Street', 'Touring', 'Electric'];
+  const [nombre, setNombre] = useState('');
+  const [avion, setAvion] = useState('');
+  const [modelo, setModelo] = useState('');
+  const [cantidad, setCantidad] = useState('');
+  const [paraLlevar, setParaLlevar] = useState(false);
+  const [procesando, setProcesando] = useState(false);
+  const [resultado, setResultado] = useState('');
+  const [modalVisible, setModalVisible] = useState(false);
+  const [vista, setVista] = useState('inicio');
 
-  const motos = [
-    { name: 'R1', price: '$14,500', color: '#E6E2DD' },
-    { name: 'Ninja', price: '$13,200', color: '#D9E7F3' },
-    { name: 'MT-07', price: '$11,900', color: '#F4D9B8' },
-    { name: 'Vespa', price: '$8,700', color: '#DCEFD8' },
-  ];
+  const setResultados = (mensaje: string) => {
+    setResultado(mensaje);
+  };
+
+  const realizarPedido = () => {
+    if (nombre.trim() === '' || avion.trim() === '' || modelo.trim() === '') {
+      setResultados('Debes completar todos los campos del pedido.');
+      return;
+    }
+
+    setProcesando(true);
+    setResultado('');
+
+    setTimeout(() => {
+      setProcesando(false);
+      const entrega = paraLlevar ? 'Entrega inmediata en hangar' : 'Reserva con asistencia especializada';
+      const resumen = [
+        `Cliente: ${nombre}`,
+        `Tipo de aeronave: ${avion}`,
+        `Modelo: ${modelo}`,
+        `Cantidad: ${cantidad || '1'}`,
+        `Servicio: ${entrega}`,
+      ].join('\n');
+
+      setResultado(resumen);
+      setModalVisible(true);
+    }, 1200);
+  };
+
+  const abrirCatalogo = () => {
+    setVista('catalogo');
+    setResultados('Catálogo disponible: Cessna 172, Piper Malibu, Tecnam P2006T y Cirrus SR22.');
+  };
+
+  const abrirContacto = () => {
+    setVista('contacto');
+    setResultados('Contacto: ventas@aeroelite.com • +57 300 123 4567');
+  };
+
+  const abrirMenu = () => {
+    setVista('inicio');
+    setResultados('Bienvenido a AeroElite, tu tienda de aviones y avionetas.');
+  };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.topBar}>
-          <Text style={styles.logo}>MotoHouse</Text>
-          <TouchableOpacity style={styles.profileButton}>
-            <Text style={styles.profileText}>M</Text>
-          </TouchableOpacity>
+    <KeyboardAvoidingView
+      style={styles.pantalla}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <StatusBar barStyle="dark-content" />
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contenido}>
+        <View style={styles.header}>
+          <Text style={styles.logo}>✈️</Text>
+          <Text style={styles.titulo}>AeroElite</Text>
+          <Text style={styles.subtitulo}>Tu tienda de aviones y avionetas</Text>
         </View>
 
-        <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>⌕</Text>
-          <TextInput placeholder="Buscar moto..." placeholderTextColor="#7C7A7A" style={styles.searchInput} />
-        </View>
+        <Image
+          source={{
+            uri: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80',
+          }}
+          style={styles.imagen}
+        />
 
-        <View style={styles.heroCard}>
-          <Text style={styles.greeting}>Buenos días</Text>
-          <Text style={styles.heroTitle}>¿Qué moto te lleva hoy?</Text>
-        </View>
+        <Text style={styles.tituloFormulario}>Reserva tu aeronave</Text>
+        <Text style={styles.descripcionFormulario}>
+          Elige el modelo que mejor se adapte a tus vuelos y necesidades.
+        </Text>
 
-        <View style={styles.offerCard}>
-          <View style={styles.offerTextWrap}>
-            <Text style={styles.offerLabel}>Oferta del día</Text>
-            <Text style={styles.offerTitle}>Yamaha R1</Text>
-            <Text style={styles.offerText}>Máxima potencia para tus rutas más intensas.</Text>
-            <TouchableOpacity style={styles.button}>
-              <Text style={styles.buttonText}>Reservar ahora</Text>
-            </TouchableOpacity>
+        <Text style={styles.label}>Nombre</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Escribe tu nombre"
+          placeholderTextColor="#9E9E9E"
+          value={nombre}
+          onChangeText={setNombre}
+        />
+
+        <Text style={styles.label}>Tipo de aeronave</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Ej. Avioneta, Ejecutivo, Turbina"
+          placeholderTextColor="#9E9E9E"
+          value={avion}
+          onChangeText={setAvion}
+        />
+
+        <Text style={styles.label}>Modelo</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Ej. Cessna 172, SR22"
+          placeholderTextColor="#9E9E9E"
+          value={modelo}
+          onChangeText={setModelo}
+        />
+
+        <Text style={styles.label}>Cantidad</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Ej. 1"
+          placeholderTextColor="#9E9E9E"
+          value={cantidad}
+          onChangeText={setCantidad}
+          keyboardType="numeric"
+        />
+
+        <View style={styles.filaSwitch}>
+          <View>
+            <Text style={styles.switchTitulo}>Entrega inmediata</Text>
+            <Text style={styles.switchDescripcion}>Activa si quieres revisión y entrega rápida.</Text>
           </View>
-          <View style={styles.offerImage}>
-            <Text style={styles.motoIcon}>🏍️</Text>
+
+          <Switch value={paraLlevar} onValueChange={setParaLlevar} />
+        </View>
+
+        <View style={styles.botonesContainer}>
+          <Pressable style={styles.boton} onPress={abrirMenu}>
+            <Text style={styles.botonTexto}>Menú</Text>
+          </Pressable>
+
+          <Pressable style={styles.boton} onPress={abrirCatalogo}>
+            <Text style={styles.botonTexto}>Catálogo</Text>
+          </Pressable>
+
+          <Pressable style={styles.boton} onPress={abrirContacto}>
+            <Text style={styles.botonTexto}>Contacto</Text>
+          </Pressable>
+        </View>
+
+        <Pressable style={styles.botonPrincipal} onPress={realizarPedido}>
+          <Text style={styles.botonTexto}>Reservar aeronave</Text>
+        </Pressable>
+
+        {procesando && (
+          <View style={styles.cargando}>
+            <ActivityIndicator size="large" color="#0f4c81" />
+            <Text style={styles.cargandoTexto}>Procesando reserva...</Text>
           </View>
-        </View>
+        )}
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Categorías</Text>
-          <Text style={styles.linkText}>Ver todas</Text>
-        </View>
-
-        <View style={styles.categoriesRow}>
-          {categories.map((item, index) => (
-            <TouchableOpacity
-              key={item}
-              style={[styles.categoryItem, index === 0 && styles.categoryActive]}
-            >
-              <Text style={[styles.categoryText, index === 0 && styles.categoryTextActive]}>{item}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <View style={styles.productGrid}>
-          {motos.map((item) => (
-            <View key={item.name} style={styles.productCard}>
-              <View style={[styles.productImage, { backgroundColor: item.color }]}>
-                <Text style={styles.productEmoji}>{item.name === 'R1' ? '🏍️' : item.name === 'Ninja' ? '🏍️' : item.name === 'MT-07' ? '🏍️' : '🛵'}</Text>
-              </View>
-              <Text style={styles.productName}>{item.name}</Text>
-              <Text style={styles.productPrice}>{item.price}</Text>
-            </View>
-          ))}
-        </View>
+        {resultado !== '' && (
+          <View style={styles.resultado}>
+            <Text style={styles.resultadoTitulo}>Resumen de la solicitud</Text>
+            <Text style={styles.resultadoTexto}>{resultado}</Text>
+          </View>
+        )}
       </ScrollView>
-    </SafeAreaView>
+
+      <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={() => setModalVisible(false)}>
+        <View style={styles.modalFondo}>
+          <View style={styles.modalContenido}>
+            <Text style={styles.modalIcono}>✈️</Text>
+            <Text style={styles.modalTitulo}>¡Reserva confirmada!</Text>
+            <Text style={styles.modalTexto}>Gracias {nombre || 'cliente'}.</Text>
+            <Text style={styles.modalTexto}>Tu solicitud para {avion || 'aeronave'} está siendo atendida.</Text>
+
+            <Pressable style={styles.modalBoton} onPress={() => setModalVisible(false)}>
+              <Text style={styles.modalBotonTexto}>Entendido</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  pantalla: {
     flex: 1,
-    backgroundColor: '#F3F5F7',
+    backgroundColor: '#edf4fb',
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 30,
+  contenido: {
+    padding: 22,
+    paddingTop: 45,
+    paddingBottom: 60,
   },
-  topBar: {
-    flexDirection: 'row',
+  header: {
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 18,
+    marginBottom: 25,
   },
   logo: {
+    fontSize: 42,
+  },
+  titulo: {
     fontSize: 30,
-    fontWeight: '700',
-    color: '#1D1F24',
+    fontWeight: 'bold',
+    color: '#123b63',
   },
-  profileButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#E2D7CE',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#3B2B1D',
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F8F8F8',
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    height: 52,
-    marginBottom: 18,
-  },
-  searchIcon: {
-    fontSize: 22,
-    marginRight: 10,
-    color: '#6A6A6A',
-  },
-  searchInput: {
-    flex: 1,
+  subtitulo: {
     fontSize: 16,
-    color: '#1D1F24',
+    color: '#597493',
+    marginTop: 6,
   },
-  heroCard: {
-    backgroundColor: '#DDEBFA',
-    borderRadius: 24,
-    padding: 22,
-    marginBottom: 18,
+  imagen: {
+    width: '100%',
+    height: 220,
+    borderRadius: 18,
+    marginBottom: 22,
   },
-  greeting: {
-    fontSize: 14,
-    color: '#486884',
+  tituloFormulario: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#123b63',
     marginBottom: 6,
   },
-  heroTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#122332',
-    maxWidth: 260,
+  descripcionFormulario: {
+    fontSize: 15,
+    color: '#4d647b',
+    marginBottom: 18,
   },
-  offerCard: {
-    backgroundColor: '#2B2F36',
-    borderRadius: 26,
-    padding: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  offerTextWrap: {
-    flex: 1,
-    paddingRight: 12,
-  },
-  offerLabel: {
-    color: '#D6D6D6',
-    fontSize: 14,
+  label: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1d3d5c',
+    marginTop: 12,
     marginBottom: 8,
   },
-  offerTitle: {
-    color: '#FFFFFF',
-    fontSize: 30,
-    fontWeight: '700',
-    marginBottom: 6,
-  },
-  offerText: {
-    color: '#D9D9D9',
-    fontSize: 14,
-    marginBottom: 16,
-  },
-  button: {
-    backgroundColor: '#E77939',
-    borderRadius: 14,
+  input: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#cfe0f0',
+    borderRadius: 12,
+    paddingHorizontal: 14,
     paddingVertical: 12,
-    paddingHorizontal: 18,
-    alignSelf: 'flex-start',
+    fontSize: 15,
+    color: '#1a2d3d',
   },
-  buttonText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  offerImage: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: '#EFEAE6',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  motoIcon: {
-    fontSize: 40,
-  },
-  sectionHeader: {
+  filaSwitch: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#1A1A1A',
-  },
-  linkText: {
-    fontSize: 14,
-    color: '#7B7B7B',
-  },
-  categoriesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
+    backgroundColor: '#f7fbff',
+    borderRadius: 12,
+    padding: 14,
+    marginTop: 18,
     marginBottom: 18,
   },
-  categoryItem: {
-    backgroundColor: '#F1F1F1',
-    borderRadius: 16,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    minWidth: 90,
-    alignItems: 'center',
-  },
-  categoryActive: {
-    backgroundColor: '#1E232A',
-  },
-  categoryText: {
-    color: '#343434',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  categoryTextActive: {
-    color: '#FFFFFF',
-  },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  productCard: {
-    width: '48%',
-    backgroundColor: '#F9F9F9',
-    borderRadius: 20,
-    padding: 14,
-    marginBottom: 12,
-  },
-  productImage: {
-    width: '100%',
-    height: 100,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  productEmoji: {
-    fontSize: 34,
-  },
-  productName: {
+  switchTitulo: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1A1A1A',
+    color: '#123b63',
   },
-  productPrice: {
-    fontSize: 14,
-    color: '#82614A',
-    marginTop: 6,
+  switchDescripcion: {
+    fontSize: 12,
+    color: '#627792',
+    marginTop: 4,
+  },
+  botonesContainer: {
+    marginTop: 10,
+    marginBottom: 16,
+    gap: 10,
+  },
+  boton: {
+    backgroundColor: '#0f4c81',
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 10,
+    marginVertical: 4,
+  },
+  botonPrincipal: {
+    backgroundColor: '#1c7ed6',
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginTop: 8,
+    marginBottom: 18,
+  },
+  botonTexto: {
+    color: '#ffffff',
+    fontSize: 16,
+    textAlign: 'center',
+    fontWeight: '700',
+  },
+  cargando: {
+    marginTop: 12,
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+  },
+  cargandoTexto: {
+    marginTop: 10,
+    color: '#204a73',
     fontWeight: '600',
+  },
+  resultado: {
+    backgroundColor: '#dfeeff',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 12,
+  },
+  resultadoTitulo: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#123b63',
+    marginBottom: 8,
+  },
+  resultadoTexto: {
+    color: '#234a6c',
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  modalFondo: {
+    flex: 1,
+    backgroundColor: 'rgba(10, 15, 24, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContenido: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: '#ffffff',
+    borderRadius: 18,
+    padding: 24,
+    alignItems: 'center',
+  },
+  modalIcono: {
+    fontSize: 38,
+    marginBottom: 8,
+  },
+  modalTitulo: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#123b63',
+    marginBottom: 10,
+  },
+  modalTexto: {
+    fontSize: 15,
+    color: '#4d647b',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  modalBoton: {
+    marginTop: 20,
+    backgroundColor: '#1c7ed6',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    width: '100%',
+  },
+  modalBotonTexto: {
+    color: '#ffffff',
+    textAlign: 'center',
+    fontWeight: '700',
   },
 });
